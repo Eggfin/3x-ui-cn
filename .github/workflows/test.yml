@@ -6,26 +6,26 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: 安装官方面板并汉化
         run: |
           sed -i "s#Eggfin/3x-ui-cn/main/x-ui.sh#${GITHUB_REPOSITORY}/${GITHUB_SHA}/x-ui.sh#" install.sh
-          SUDO_ASKPASS="$__hermes_sudo_dir/a" sudo "${__hermes_sudo_o[@]}" XUI_NONINTERACTIVE=1 bash install.sh < /dev/null > install.log 2>&1 || { tail -5 install.log; exit 1; }
+          sudo XUI_NONINTERACTIVE=1 bash install.sh < /dev/null > install.log 2>&1 || { tail -5 install.log; exit 1; }
           tail -1 install.log
-          SUDO_ASKPASS="$__hermes_sudo_dir/a" sudo "${__hermes_sudo_o[@]}" cmp x-ui.sh /usr/bin/x-ui
+          sudo cmp x-ui.sh /usr/bin/x-ui
       - name: 菜单和子命令
         run: |
-          echo 0 | SUDO_ASKPASS="$__hermes_sudo_dir/a" sudo "${__hermes_sudo_o[@]}" TERM=xterm x-ui | tee menu.log
+          echo 0 | sudo TERM=xterm x-ui | tee menu.log
           grep -q '面板管理脚本' menu.log
           grep -q '面板状态：.*运行中' menu.log
-          SUDO_ASKPASS="$__hermes_sudo_dir/a" sudo "${__hermes_sudo_o[@]}" x-ui restart | tee restart.log
+          sudo x-ui restart | tee restart.log
           grep -q '重启成功' restart.log
-          SUDO_ASKPASS="$__hermes_sudo_dir/a" sudo "${__hermes_sudo_o[@]}" x-ui help | grep '命令用法'
-          printf '10\n23456\ny\n\n0\n' | SUDO_ASKPASS="$__hermes_sudo_dir/a" sudo "${__hermes_sudo_o[@]}" x-ui | grep '端口已设置'
-          SUDO_ASKPASS="$__hermes_sudo_dir/a" sudo "${__hermes_sudo_o[@]}" /usr/local/x-ui/x-ui setting -show | grep 'port: 23456'
+          sudo x-ui help | grep '命令用法'
+          printf '10\n23456\ny\n\n0\n' | sudo x-ui | grep '端口已设置'
+          sudo /usr/local/x-ui/x-ui setting -show | grep 'port: 23456'
       - name: 重复安装与恢复英文
         run: |
-          SUDO_ASKPASS="$__hermes_sudo_dir/a" sudo "${__hermes_sudo_o[@]}" bash install.sh
-          SUDO_ASKPASS="$__hermes_sudo_dir/a" sudo "${__hermes_sudo_o[@]}" bash install.sh restore
+          sudo bash install.sh
+          sudo bash install.sh restore
           ! grep -q '3x-ui-cn' /usr/bin/x-ui
           grep -q 'Panel Management Script' /usr/bin/x-ui
